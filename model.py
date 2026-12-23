@@ -105,8 +105,30 @@ def generate(model, idx, max_new_tokens, block_size, generator=None):
 
   return idx
 
-# Step 5 - train (not yet solved)
-# TODO: implement
+# Step 5 - train
+import torch
+
+def train(model, data, block_size, batch_size, steps, lr=1e-3, generator=None):
+    # 1. Create the optimizer once before the training loop
+    optimizer = torch.optim.AdamW(model.parameters(), lr=lr)
+    losses = []
+
+    for _ in range(steps):
+        # 2. Sample a batch of data
+        xb, yb = get_batch(data, block_size, batch_size, generator)
+
+        # 3. Forward pass: evaluate the loss
+        logits, loss = model(xb, yb)
+
+        # 4. Backward pass and parameter update
+        optimizer.zero_grad(set_to_none=True)
+        loss.backward()
+        optimizer.step()
+
+        # 5. Record the loss as a plain Python float
+        losses.append(loss.item())
+
+    return losses
 
 # Step 6 - estimate_loss (not yet solved)
 # TODO: implement
