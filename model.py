@@ -77,8 +77,33 @@ class BigramLanguageModel(nn.Module):
 
         return logits, loss
 
-# Step 4 - generate (not yet solved)
-# TODO: implement
+# Step 4 - generate
+import torch
+import torch.nn.functional as F
+
+
+@torch.no_grad()
+def generate(model, idx, max_new_tokens, block_size, generator=None):
+  for _ in range(max_new_tokens):
+    # Crop context to the last block_size tokens
+    idx_cond = idx[:, -block_size:]
+
+    # Forward pass; ignore loss
+    logits, _ = model(idx_cond)
+
+    # Focus only on the last time step: (B, C)
+    logits = logits[:, -1, :]
+
+    # Convert logits to probabilities
+    probs = F.softmax(logits, dim=-1)
+
+    # Sample one token per row: (B, 1)
+    idx_next = torch.multinomial(probs, num_samples=1, generator=generator)
+
+    # Append sampled index to the running sequence: (B, T + 1)
+    idx = torch.cat((idx, idx_next), dim=1)
+
+  return idx
 
 # Step 5 - train (not yet solved)
 # TODO: implement
